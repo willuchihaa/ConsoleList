@@ -1,6 +1,11 @@
 import React from "react";
 
-function ConsoleCard({ consoleItem }) {
+function ConsoleCard({
+  consoleItem,
+  acaoEmAndamento,
+  onExcluir,
+  onAlternarJogosFisicos,
+}) {
   return (
     <article className="console-card">
       <div className="console-card-top">
@@ -11,14 +16,29 @@ function ConsoleCard({ consoleItem }) {
       </div>
       <h3>{consoleItem.nome}</h3>
       <p className="console-manufacturer">{consoleItem.fabricante}</p>
-      <div className="physical-status">
-        <span
-          className={`status-dot ${consoleItem.jogosFisicos ? "is-yes" : ""}`}
-          aria-hidden="true"
-        />
+      <label className="physical-status">
+        <input type="checkbox" checked={consoleItem.jogosFisicos} readOnly />
         {consoleItem.jogosFisicos
           ? "Suporta jogos físicos"
           : "Não suporta jogos físicos"}
+      </label>
+      <div className="console-card-actions">
+        <button
+          className="button card-action-button"
+          type="button"
+          onClick={onAlternarJogosFisicos}
+          disabled={acaoEmAndamento}
+        >
+          Alternar marcação
+        </button>
+        <button
+          className="button delete-button card-action-button"
+          type="button"
+          onClick={onExcluir}
+          disabled={acaoEmAndamento}
+        >
+          Excluir
+        </button>
       </div>
     </article>
   );

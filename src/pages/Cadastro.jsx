@@ -15,6 +15,8 @@ function Cadastro() {
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erroApi, setErroApi] = useState("");
+  const [erroAcao, setErroAcao] = useState("");
+  const [processandoAcao, setProcessandoAcao] = useState(false);
   const [formulario, setFormulario] = useState(formularioInicial);
   const [erro, setErro] = useState("");
 
@@ -125,6 +127,62 @@ function Cadastro() {
     }
   }
 
+  async function excluirConsole(consoleItem) {
+    setProcessandoAcao(true);
+    setErroAcao("");
+
+    try {
+      const resposta = await fetch(`${API_URL}/${consoleItem.id}`, {
+        method: "DELETE",
+      });
+      if (!resposta.ok) {
+        throw new Error(`Status ${resposta.status}.`);
+      }
+
+      setConsoles((listaAtual) =>
+        listaAtual.filter((item) => item.id !== consoleItem.id),
+      );
+    } catch {
+      setErroAcao(
+        "Nao foi possivel excluir o console. Verifique se o json-server esta ligado (npm run server).",
+      );
+    } finally {
+      setProcessandoAcao(false);
+    }
+  }
+
+  async function alternarJogosFisicos(consoleItem) {
+    setProcessandoAcao(true);
+    setErroAcao("");
+    const consoleAtualizado = {
+      ...consoleItem,
+      jogosFisicos: !consoleItem.jogosFisicos,
+    };
+
+    try {
+      const resposta = await fetch(`${API_URL}/${consoleItem.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(consoleAtualizado),
+      });
+      if (!resposta.ok) {
+        throw new Error(`Status ${resposta.status}.`);
+      }
+
+      setConsoles((listaAtual) =>
+        listaAtual.map((item) =>
+          item.id === consoleItem.id ? consoleAtualizado : item,
+        ),
+      );
+    } catch {
+      setErroAcao(
+        "Nao foi possivel marcar o console. Verifique se o json-server esta ligado (npm run server).",
+      );
+    } finally {
+      setProcessandoAcao(false);
+    }
+  }
+
   return (
     <div className="catalog-page container">
       <div className="page-heading">
@@ -205,7 +263,7 @@ function Cadastro() {
               type="submit"
               disabled={salvando}
             >
-              {salvando ? "Salvando..." : "Salvar console"}
+              {salvando ? "salvando" : "salvar console"}
             </button>
           </form>
         </section>
@@ -218,15 +276,28 @@ function Cadastro() {
               {erroApi}
             </p>
           )}
+          {erroAcao && (
+            <p className="error-message" role="alert">
+              {erroAcao}
+            </p>
+          )}
 
           {carregando ? (
-            <p className="empty-state">Carregando consoles...</p>
+            <p className="empty-state">Carregando...</p>
           ) : !erroApi && consoles.length === 0 ? (
             <p className="empty-state">Nenhum console cadastrado.</p>
           ) : !erroApi ? (
             <div className="console-list">
               {consoles.map((consoleItem) => (
-                <ConsoleCard key={consoleItem.id} consoleItem={consoleItem} />
+                <ConsoleCard
+                  key={consoleItem.id}
+                  consoleItem={consoleItem}
+                  acaoEmAndamento={processandoAcao}
+                  onExcluir={() => excluirConsole(consoleItem)}
+                  onAlternarJogosFisicos={() =>
+                    alternarJogosFisicos(consoleItem)
+                  }
+                />
               ))}
             </div>
           ) : null}

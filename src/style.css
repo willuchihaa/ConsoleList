@@ -238,8 +238,39 @@ h3 {
 }
 
 .physical-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-top: 8px;
   font-size: 0.9rem;
+}
+
+.physical-status input {
+  accent-color: var(--red);
+}
+
+.console-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.card-action-button {
+  padding: 8px 11px;
+  font-size: 0.85rem;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.delete-button {
+  background: #555;
+}
+
+.delete-button:hover {
+  background: #333;
 }
 
 @media (max-width: 620px) {
